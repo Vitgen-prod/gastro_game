@@ -19,9 +19,14 @@ const lsKey = id => `gn_user_${id}`;
 function renderStatus(){
   document.querySelectorAll('[data-bind="level"]').forEach(n => n.textContent = state.level);
   document.querySelectorAll('[data-bind="score"]').forEach(n => n.textContent = state.score);
-  document.querySelectorAll('.progress-rail').forEach(rail => {
-    rail.querySelectorAll('.seg').forEach((s,i)=> s.classList.toggle('on', i < state.purchases));
-  });
+  
+  // Обновляем прогресс-бар (5 заданий = 100%, каждое задание = 20%)
+  const progressPercent = Math.min(100, (state.purchases || 0) * 20);
+  document.getElementById('progressFill').style.width = progressPercent + '%';
+  document.getElementById('progressFillShop').style.width = progressPercent + '%';
+  
+  // Обновляем доступность уровней
+  updateLevelAvailability();
 }
 function saveLocal(){
   if (!state.id) return;
@@ -64,10 +69,31 @@ function getClientId(){
 }
 
 /* ===== Публичные сеттеры ===== */
-window.setPurchases = n => { state.purchases = Math.max(0, Math.min(5, Number(n)||0)); renderStatus(); saveLocal(); };
-window.addPurchase  = () => { if (state.purchases < 5){ state.purchases += 1; renderStatus(); saveLocal(); } };
+window.setPurchases = n => { 
+  state.purchases = Math.max(0, Math.min(5, Number(n)||0)); 
+  checkLevelUp();
+  renderStatus(); 
+  saveLocal(); 
+};
+window.addPurchase  = () => { 
+  if (state.purchases < 5){ 
+    state.purchases += 1; 
+    checkLevelUp();
+    renderStatus(); 
+    saveLocal(); 
+  } 
+};
 window.setScore     = v => { state.score = Number(v)||0; renderStatus(); saveLocal(); };
 window.setLevel     = v => { state.level = Number(v)||1; renderStatus(); saveLocal(); };
+
+// Проверка повышения уровня
+function checkLevelUp() {
+  if (state.purchases >= 5 && state.level < 4) {
+    state.level += 1;
+    state.purchases = 0; // Сбрасываем прогресс для нового уровня
+    console.log(`Повышение до уровня ${state.level}!`);
+  }
+}
 
 /* ===== Переключение экранов ===== */
 function showScreen(which){
@@ -114,9 +140,43 @@ startBtn.addEventListener('click', async () => {
 /* ===== Попап-интро ===== */
 document.getElementById('btnOk').addEventListener('click', () => overlay.classList.add('hidden'));
 
-/* ===== Демо-кнопки карты ===== */
-document.querySelectorAll('.lvl').forEach(btn => btn.addEventListener('click', () => console.log('LEVEL', btn.dataset.level)));
-document.getElementById('openLevel')?.addEventListener('click', () => { window.addPurchase(); });
+/* ===== Управление уровнями ===== */
+function updateLevelAvailability() {
+  document.querySelectorAll('.level-card').forEach(card => {
+    // Убираем блокировку со всех уровней
+    card.classList.remove('locked');
+    card.querySelector('.lock-overlay')?.remove();
+  });
+}
+
+// Обработчики кликов по уровням
+// Обработчики кликов по уровням
+//document.querySelectorAll('.level-card').forEach(card => {
+  //card.addEventListener('click', () => {
+   // const level = Number(card.dataset.level);
+    //console.log('Открыт уровень:', level);
+
+// Переход по уровням: только уровень 1 ведёт на castle.html
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('.lvl, .level-card'); // работает и для .lvl, и для .level-card
+  if (!el) return;
+
+  e.preventDefault();
+  const level = Number(el.dataset.level || 0);
+  const id = (window.state && state.id) ? state.id : getClientId();
+
+  if (level === 1) {
+    window.location.href = `castle.html?id=${encodeURIComponent(id)}`;
+  } else {
+    alert(`Открывается уровень ${level} (страница будет позже)`);
+  }
+});
+
+
+// Кнопка "ОТКРЫТЬ НОВЫЙ УРОВЕНЬ" удалена из дизайна
+// Для тестирования прогресса можно использовать: window.addPurchase()
+
+// Информационная кнопка убрана
 
 /* ===== Нижнее меню ===== */
 document.querySelectorAll('#bottomNav .tab').forEach(tab => {
@@ -129,4 +189,11 @@ document.querySelectorAll('#bottomNav .tab').forEach(tab => {
 });
 
 /* ===== Первый рендер ===== */
-renderStatus();
+document.addEventListener('DOMContentLoaded', () => {
+  renderStatus();
+});
+
+
+
+
+
