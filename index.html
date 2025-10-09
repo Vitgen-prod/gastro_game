@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>Gastro Nomads</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=11" />
   <style>
 /* FORCE OVERRIDES */
 :root .status-card{
@@ -56,7 +56,7 @@
       <div class="progress-line">
         <span class="progress-title">До нового уровня</span>
         <div class="progress-rail">
-          <div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+          <div class="progress-fill" id="progressFill"></div>
         </div>
       </div>
     </div>
@@ -78,14 +78,25 @@
     <!-- Карта -->
     <main class="map" id="mapScreen" aria-hidden="true">
       <div class="map-canvas" id="mapCanvas">
-        <button class="lvl" data-level="1"><span>1</span><span class="sub">уровень</span></button>
-        <button class="lvl" data-level="2"><span>2</span><span class="sub">уровень</span></button>
-        <button class="lvl" data-level="3"><span>3</span><span class="sub">уровень</span></button>
-        <button class="lvl" data-level="4"><span>4</span><span class="sub">уровень</span></button>
+        <!-- Сетка уровней 2x2 -->
+        <div class="level-card level-1" data-level="1">
+          <img src="level1.png" alt="Уровень 1" class="level-image">
+        </div>
+        
+        <div class="level-card level-2" data-level="2">
+          <img src="level2.png" alt="Уровень 2" class="level-image">
+        </div>
+        
+        <div class="level-card level-3" data-level="3">
+          <img src="level3.png" alt="Уровень 3" class="level-image">
+        </div>
+        
+        <div class="level-card level-4" data-level="4">
+          <img src="level4.png" alt="Уровень 4" class="level-image">
+        </div>
       </div>
-      <div class="cta">
-        <button class="btn" id="openLevel">ОТКРЫТЬ НОВЫЙ УРОВЕНЬ</button>
-      </div>
+      
+      <!-- Кнопки действий убраны -->
     </main>
 
     <!-- Магазин -->
@@ -99,7 +110,7 @@
         <div class="progress-line">
           <span class="progress-title">До нового уровня</span>
           <div class="progress-rail">
-            <div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+            <div class="progress-fill" id="progressFillShop"></div>
           </div>
         </div>
       </header>
