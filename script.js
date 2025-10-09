@@ -1,152 +1,205 @@
-/* ========== BASE ========== */
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;overflow-x:hidden;overflow-y:auto}
-:root{ --menu-bg:#EEEBDD;--menu-shadow:0 10px 30px rgba(0,0,0,.12); --menu-radius:18px;--menu-divider:#F4F0E8;--menu-text:#4b5656; }
+/* ===== Глобальные узлы ===== */
+const startBtn    = document.getElementById('startBtn');
+const startScreen = document.getElementById('startScreen');
+const cabinet     = document.getElementById('cabinet');
+const overlay     = document.getElementById('introOverlay');
+const mapScreen   = document.getElementById('mapScreen');
+const shopScreen  = document.getElementById('shopScreen');
 
-/* ========== START ========== */
-.container{position:fixed;inset:0;background:url('фон11.png') center/cover no-repeat}
-.header,.title,.logo{display:none!important}
-.action{position:absolute;bottom:max(32px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
-.start-image-btn{display:block;width:342px;height:60px;cursor:pointer}
-
-/* ========== APP ========== */
-.hidden{display:none!important}
-.app{position:fixed;inset:0;display:flex;flex-direction:column;background:url('фон2.png') center/cover no-repeat}
-
-/* ========== MAP ========== */
-.map{position:relative;flex:1;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.map-canvas{position:relative;width:100%;max-width:400px;height:calc(100vh - 200px);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:20px;padding:20px}
-
-/* Карточки уровней - мобильная сетка 2x2 */
-.level-card{position:relative;cursor:pointer;transition:all 0.3s ease;z-index:10;width:140px;height:120px;background:transparent;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#484F4C}
-.level-card:active{transform:scale(0.95)}
-.level-card.locked{filter:grayscale(1) contrast(0.7);opacity:0.6;cursor:not-allowed}
-
-.level-image{width:100%;height:100%;object-fit:cover;border-radius:0}
-
-.level-badge{display:none} /* Скрываем бейджи */
-
-/* Замки убраны */
+/* ===== API ===== */
+const API = 'https://script.google.com/macros/s/AKfycby_rPc5W8Ob_73C7EAu6QM0W0WWMeQPpIzk8G8e_TkWca44h51kiHs8CgoOf891Y87Psg/exec';
 
 
+/* ===== Состояние ===== */
+const state = { id:null, level:1, score:0, purchases:0 };
 
-/* === НАСТРОЙКИ ПОЗИЦИОНИРОВАНИЯ УРОВНЕЙ === */
-/* Раскомментируйте нужные строки для настройки */
+/* ===== Утилиты ===== */
+const lsKey = id => `gn_user_${id}`;
 
-/* Сдвиг влево/вправо */
- .level-1{margin-left:-170px;position:relative;} 
- .level-2{margin-left:170px;position:relative;} 
- .level-3{margin-left:-70px;position:relative;} 
- .level-4{margin-left:20px;position:relative;} 
-/* Поднятие/опускание */
-.level-1{margin-top:-260px;position:relative;} 
-.level-2{margin-top:-390px;position:relative;} 
- .level-3{margin-top:-360px;position:relative;} 
- .level-4{margin-top:-300px;position:relative;} 
-
-/* Изменение размера отдельных карточек */
-.level-1{width:171px;height:125px;}
-.level-2{width:171px;height:155px;}
-.level-3{width:285px;height:151px;}
-.level-4{width:300px;height:140px;}
-
-/* Кнопки действий убраны */
-
-.btn{width:100%;max-width:320px;height:56px;border:0;border-radius:14px;background:#3a3f3f;color:#fff;font-size:16px;font-weight:700;letter-spacing:.2px;box-shadow:0 8px 20px rgba(0,0,0,.18);cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn::after{content:'+';position:absolute;right:16px;width:24px;height:24px;background:#fff;color:#3a3f3f;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
-.btn:active{transform:scale(0.98)}
-
-/* ========== BOTTOM NAV ========== */
-.bottom-card{
-  position:fixed;left:50%;transform:translateX(-50%);
-  bottom:max(8px,env(safe-area-inset-bottom));
-  width:calc(100% - 24px);max-width:420px;
-  display:flex;align-items:center;justify-content:space-between;
-  background:var(--menu-bg);border-radius:var(--menu-radius);
-  box-shadow:var(--menu-shadow);padding:12px 10px;backdrop-filter:blur(4px);
-  z-index:60;
+function renderStatus(){
+  document.querySelectorAll('[data-bind="level"]').forEach(n => n.textContent = state.level);
+  document.querySelectorAll('[data-bind="score"]').forEach(n => n.textContent = state.score);
+  
+  // Обновляем прогресс-бар (5 заданий = 100%, каждое задание = 20%)
+  const progressPercent = Math.min(100, (state.purchases || 0) * 20);
+  document.getElementById('progressFill').style.width = progressPercent + '%';
+  document.getElementById('progressFillShop').style.width = progressPercent + '%';
+  
+  // Обновляем доступность уровней
+  updateLevelAvailability();
 }
-.bottom-card .tab{appearance:none;-webkit-appearance:none;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 8px;flex:1;min-width:0;text-align:center}
-.bottom-card .tab .icon{width:32px;height:32px;object-fit:contain;display:block}
-.bottom-card .tab span{font-size:13px;line-height:1.2;text-align:center;font-weight:600;color:var(--menu-text)}
-.bottom-card .divider{width:1px;height:30px;background:var(--menu-divider);display:block;opacity:.9}
-.bottom-card .tab:active{transform:scale(.96)}
-
-/* ========== POPUP ========== */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1000;overflow:auto}
-.popup{position:relative;width:90%;max-width:360px;margin:24px 0}
-.popup-title{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:340px;height:auto;display:block;z-index:5;margin:0}
-.popup-bg{width:100%;display:block;z-index:1}
-.popup-content{position:absolute;top:45px;left:0;right:0;padding:20px 20px 88px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
-.popup-content img{max-width:90%;height:auto}
-.popup-content img:nth-child(1){margin-top:-20px}
-.popup-content img:nth-child(2){margin-top:35px}
-.popup-content img:nth-child(3){margin-top:10px}
-.popup-btn{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#FFBBCE;border:0;border-radius:38px;padding:8px 30px;font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;line-height:1;text-transform:uppercase;text-align:center;color:#fff;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.15)}
-.popup-btn:active{transform:translateX(-50%) scale(.98)}
-
-/* ========== STATUS CARD ========== */
-.status-card{
-  position:fixed;z-index:50; top:calc(env(safe-area-inset-top) + 12px); left:50%;transform:translateX(-50%);
-  width:342px;background:#fff;border-radius:16px; box-shadow:0 2px 20px rgba(72,79,76,.20);padding:16px;
+function saveLocal(){
+  if (!state.id) return;
+  localStorage.setItem(lsKey(state.id), JSON.stringify({
+    level: state.level, score: state.score, purchases: state.purchases
+  }));
 }
-.status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.status-card .chip{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:none;height:32px;font-weight:700;font-size:14px;padding:4px 12px;border-radius:20px}
-.status-card .chip.gray{background:#EEEBDD;color:#484F4C;border-radius:27px;padding:10px 16px;height:32px;font-size:14px}
-.status-card .chip.pink{background:#FFBBCE;color:#fff;border-radius:20px;padding:8px 16px;height:32px;font-size:14px;position:relative}
-.status-card .chip.green{background:#79A57B;color:#fff;border-radius:20px;padding:8px 16px;height:32px;font-size:14px;position:relative}
-.status-card .chip.pink::after,
-.status-card .chip.green::after{
-  content:'+';position:absolute;right:8px;font-size:12px;opacity:0.8
+function loadLocal(id){
+  try{
+    const raw = localStorage.getItem(lsKey(id));
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    state.id = id;
+    state.level = Number(d.level)||1;
+    state.score = Number(d.score)||0;
+    state.purchases = Math.max(0, Math.min(5, Number(d.purchases)||0));
+    return true;
+  }catch{ return false; }
 }
-.status-card .progress-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.status-card .progress-title{font-family:'Manrope',sans-serif;font-weight:700;font-size:16px;color:#484F4C;white-space:nowrap}
-.status-card .progress-rail{
-  flex:1;height:12px;border-radius:12px;background:#fff;border:1px solid #FFBBCE;
-  position:relative;overflow:hidden
+async function loadFromAPI(id){
+  const url = `${API}?id=${encodeURIComponent(id)}&t=${Date.now()}`;
+  try{
+    const r = await fetch(url, { cache:'no-store' });
+    const j = await r.json();
+    if (j && j.ok){
+      const d = j.data || {};
+      state.id        = id;
+      state.level     = Number(d.level ?? d.Level) || 1;
+      state.score     = Number(d.score ?? d.Score) || 0;
+      state.purchases = Math.max(0, Math.min(5, Number(d.progress ?? d.Progress ?? 0)));
+      saveLocal();
+      return true;
+    }
+    return false;
+  }catch{ return false; }
 }
-.status-card .progress-fill{
-  height:100%;background:repeating-linear-gradient(
-    45deg,
-    #FFBBCE,
-    #FFBBCE 2px,
-    #FFB3D1 2px,
-    #FFB3D1 4px
-  );border-radius:12px;transition:width 0.3s ease;width:0%
+function getClientId(){
+  const u = new URL(location.href);
+  return (u.searchParams.get('id') || 'demo').trim();
 }
 
-/* чтобы контент не прятался под фиксированным статусом */
-.map{padding-top:120px;padding-bottom:120px}
-#shopScreen{padding-top:120px;padding-bottom:120px}
+/* ===== Публичные сеттеры ===== */
+window.setPurchases = n => { 
+  state.purchases = Math.max(0, Math.min(5, Number(n)||0)); 
+  checkLevelUp();
+  renderStatus(); 
+  saveLocal(); 
+};
+window.addPurchase  = () => { 
+  if (state.purchases < 5){ 
+    state.purchases += 1; 
+    checkLevelUp();
+    renderStatus(); 
+    saveLocal(); 
+  } 
+};
+window.setScore     = v => { state.score = Number(v)||0; renderStatus(); saveLocal(); };
+window.setLevel     = v => { state.level = Number(v)||1; renderStatus(); saveLocal(); };
 
-/* ========== SHOP ========== */
-#shopScreen{position:relative;padding:260px 0 120px}
-.shop-title{position:relative;display:block;margin:20px auto 30px;width:114px;height:69px;object-fit:contain}
-.shop-grid{width:240px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.shop-card{width:110px;height:96px;background:#fff;border-radius:12px;box-shadow:0 2px 14px rgba(72,79,76,.20);padding:8px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;position:relative;}
-.shop-card.locked{filter:grayscale(1) contrast(.9);opacity:.65;pointer-events:none}
-.shop-meta{display:flex;flex-direction:column;align-items:center;margin-bottom:6px}
-.shop-percent{font-weight:700;font-size:12px;color:#484F4C}
-.shop-label{font-size:12px;color:#484F4C}
-.shop-progress{width:100%;height:8px;background:#E7EFE7;border-radius:999px;overflow:hidden;border:1px solid rgba(121,165,123,.35)}
-.shop-fill{width:0%;height:100%;background:#79A57B;transition:width .45s ease}
+// Проверка повышения уровня
+function checkLevelUp() {
+  if (state.purchases >= 5 && state.level < 4) {
+    state.level += 1;
+    state.purchases = 0; // Сбрасываем прогресс для нового уровня
+    console.log(`Повышение до уровня ${state.level}!`);
+  }
+}
 
-/* === FINAL OVERRIDES === */
-.status-card{ position:fixed !important; top:calc(env(safe-area-inset-top) + 12px) !important; left:50% !important; transform:translateX(-50%) !important; width:342px !important; z-index:80 !important; }
-.map, #shopScreen{ padding-top:240px !important; }
-#shopScreen{ padding:260px 0 120px !important; }
-#shopScreen .shop-title{ display:block !important; position:relative !important; left:auto !important; top:auto !important; transform:none !important; width:114px !important; height:69px !important; margin:12px auto 24px !important; }
-#shopScreen .shop-grid{ width:240px !important; margin:0 auto !important; display:grid !important; grid-template-columns:repeat(2,1fr) !important; gap:14px !important; }
-#shopScreen .shop-card{ width:110px !important; height:96px !important; border-radius:12px !important; padding:8px !important; box-shadow:0 2px 14px rgba(72,79,76,.2) !important; position:relative !important; gap:6px !important; }
-#shopScreen .shop-meta{ display:flex !important; flex-direction:column !important; align-items:center !important; margin:0 0 6px !important; }
-#shopScreen .shop-percent{ font-size:12px !important; font-weight:700 !important; color:#484F4C !important; }
-#shopScreen .shop-label{ font-size:12px !important; color:#484F4C !important; }
-#shopScreen .shop-progress{ height:8px !important; }
+/* ===== Переключение экранов ===== */
+function showScreen(which){
+  if (which === 'shop'){ mapScreen.classList.add('hidden'); shopScreen.classList.remove('hidden'); renderShop(); }
+  else { shopScreen.classList.add('hidden'); mapScreen.classList.remove('hidden'); }
+}
+
+/* ===== Магазин ===== */
+function getLevelProgressSteps(lvl){ return (lvl === 1) ? (state.purchases || 0) : 0; }
+function renderShop(){
+  if (!shopScreen) return;
+  shopScreen.querySelectorAll('.shop-card').forEach(card => {
+    const lvl = Number(card.dataset.level);
+    if (state.level >= lvl) card.classList.remove('locked'); else card.classList.add('locked');
+    const steps = Math.max(0, Math.min(5, getLevelProgressSteps(lvl)));
+    const pct  = steps * 20;
+    const fill = card.querySelector('.shop-fill');
+    const txt  = card.querySelector('.shop-percent span');
+    if (fill) fill.style.width = pct + '%';
+    if (txt)  txt.textContent = pct;
+    card.onclick = () => { if (!card.classList.contains('locked')) alert(`Открыта карточка уровня ${lvl} (заглушка).`); };
+  });
+}
+
+/* ===== Старт всегда со старт-экрана ===== */
+document.addEventListener('DOMContentLoaded', () => {
+  startScreen.classList.remove('hidden');
+  cabinet.classList.add('hidden');
+});
+
+/* ===== Вход ===== */
+startBtn.addEventListener('click', async () => {
+  startScreen.classList.add('hidden');
+  cabinet.classList.remove('hidden');
+  overlay.classList.remove('hidden');
+  mapScreen.setAttribute('aria-hidden','false');
+
+  const id = getClientId();
+  const ok = await loadFromAPI(id);
+  if (!ok) { const hasLocal = loadLocal(id); if (!hasLocal) state.id = id; }
+  renderStatus();
+});
+
+/* ===== Попап-интро ===== */
+document.getElementById('btnOk').addEventListener('click', () => overlay.classList.add('hidden'));
+
+/* ===== Управление уровнями ===== */
+function updateLevelAvailability() {
+  document.querySelectorAll('.level-card').forEach(card => {
+    // Убираем блокировку со всех уровней
+    card.classList.remove('locked');
+    card.querySelector('.lock-overlay')?.remove();
+  });
+}
+
+// Обработчики кликов по уровням
+// Обработчики кликов по уровням
+//document.querySelectorAll('.level-card').forEach(card => {
+  //card.addEventListener('click', () => {
+   // const level = Number(card.dataset.level);
+    //console.log('Открыт уровень:', level);
+
+// Переход по уровням: только уровень 1 ведёт на castle.html
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('.lvl, .level-card'); // работает и для .lvl, и для .level-card
+  if (!el) return;
+
+  e.preventDefault();
+  const level = Number(el.dataset.level || 0);
+  const id = (window.state && state.id) ? state.id : getClientId();
+
+  if (level === 1) {
+    window.location.href = `castle.html?id=${encodeURIComponent(id)}`;
+  } else {
+    alert(`Открывается уровень ${level} (страница будет позже)`);
+  }
+});
+
+
+// Кнопка "ОТКРЫТЬ НОВЫЙ УРОВЕНЬ" удалена из дизайна
+// Для тестирования прогресса можно использовать: window.addPurchase()
+
+// Информационная кнопка убрана
+
+/* ===== Нижнее меню ===== */
+document.querySelectorAll('#bottomNav .tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const id = state.id || getClientId();
+    const t = tab.dataset.tab;
+    console.log('Clicked tab:', t); // Отладка
+    if (t === 'casino'){ location.href = `casino.html?id=${encodeURIComponent(id)}`; return; }
+    if (t === 'friends'){ 
+      console.log('Opening Telegram bot...'); // Отладка
+      window.open('https://t.me/Gastronomads_bot?start=ref_go', '_blank'); 
+      return; 
+    }
+    if (t === 'shop') showScreen('shop'); else showScreen('map');
+  });
+});
+
+/* ===== Первый рендер ===== */
+document.addEventListener('DOMContentLoaded', () => {
+renderStatus();
+});
 
 
 
 
 
-/* убрать любые «замки» на карточках уровней */
-.map .level-card::after { content: none !important; display: none !important; }
-.map .level-card.locked::after { content: none !important; display: none !important; }
