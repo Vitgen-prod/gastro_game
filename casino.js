@@ -1,5 +1,5 @@
 /* ===== API ===== */
-const API = 'https://script.google.com/macros/s/AKfycby_rPc5W8Ob_73C7EAu6QM0W0WWMeQPpIzk8G8e_TkWca44h51kiHs8CgoOf891Y87Psg/exec';
+const API = 'https://script.google.com/macros/s/AKfycbyiOWJigo-eMzypSPrDCHPLMt0MnraQv0jLH5H5xymFNIda56QsKObkXwzqUt9RTSOahA/exec';
 
 /* ===== Пользователь ===== */
 const state = { id:null, level:1, score:0, purchases:0, spins:0 };
@@ -264,7 +264,11 @@ document.querySelectorAll('#bottomNav .tab').forEach(tab=>{
     const t = tab.dataset.tab;
     if (t === 'casino') return;
     if (t === 'shop') location.href = `index.html?id=${encodeURIComponent(id)}#shop`;
-    else location.href = `index.html?id=${encodeURIComponent(id)}`;
+    else if (t === 'friends') {
+      window.open('https://t.me/Gastronomads_bot?start=ref_go', '_blank');
+    } else {
+      location.href = `index.html?id=${encodeURIComponent(id)}`;
+    }
   });
 });
 
