@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>Gastro Nomads</title>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=47" />
   <style>
 /* FORCE OVERRIDES */
 :root .status-card{
@@ -101,40 +101,61 @@
 
     <!-- Магазин -->
     <div id="shopScreen" class="hidden">
-      <header class="status-card">
-        <div class="status-row">
-          <div class="chip gray">Вы</div>
-          <div class="chip pink"><span data-bind="level">1</span> уровень</div>
-          <div class="chip green"><span data-bind="score">0</span> Nom</div>
-        </div>
-        <div class="progress-line">
-          <span class="progress-title">До нового уровня</span>
-          <div class="progress-rail">
-            <div class="progress-fill" id="progressFillShop"></div>
-          </div>
-        </div>
-      </header>
+      <!-- Заголовок магазина -->
+      <div class="shop-title-container">
+        <img src="shop-title.png" alt="Магазин" class="shop-title-img">
+      </div>
 
-      <img src="shop-title.png" alt="Магазин" class="shop-title-img">
-
-      <section class="shop-grid">
-        <div class="shop-card lv1" data-level="1">
-          <div class="shop-meta"><div class="shop-percent"><span>0</span>%</div><div class="shop-label">прокачено</div></div>
-          <div class="shop-progress"><i class="shop-fill"></i></div>
-        </div>
-        <div class="shop-card lv2 locked" data-level="2">
-          <div class="shop-meta"><div class="shop-percent"><span>0</span>%</div><div class="shop-label">прокачено</div></div>
-          <div class="shop-progress"><i class="shop-fill"></i></div>
-        </div>
-        <div class="shop-card lv3 locked" data-level="3">
-          <div class="shop-meta"><div class="shop-percent"><span>0</span>%</div><div class="shop-label">прокачено</div></div>
-          <div class="shop-progress"><i class="shop-fill"></i></div>
-        </div>
-        <div class="shop-card lv4 locked" data-level="4">
-          <div class="shop-meta"><div class="shop-percent"><span>0</span>%</div><div class="shop-label">прокачено</div></div>
-          <div class="shop-progress"><i class="shop-fill"></i></div>
-        </div>
-      </section>
+      <!-- Карточки магазина -->
+      <div class="shop-cards-container">
+           <div class="shop-level-card shop-lv1" data-level="1">
+             <div class="shop-level-info">
+               <div class="shop-level-progress">
+                 <div class="shop-level-percent">0% прокачено</div>
+                 <div class="shop-progress-bar">
+                   <div class="shop-progress-fill" id="shopProgress1"></div>
+                 </div>
+               </div>
+             </div>
+             <img src="card-lv1.png" alt="Уровень 1" class="shop-level-image">
+           </div>
+           
+           <div class="shop-level-card shop-lv2" data-level="2">
+             <div class="shop-level-info">
+               <div class="shop-level-progress">
+                 <div class="shop-level-percent">0% прокачено</div>
+                 <div class="shop-progress-bar">
+                   <div class="shop-progress-fill" id="shopProgress2"></div>
+                 </div>
+               </div>
+             </div>
+             <img src="card-level2block-1vers.png" alt="Уровень 2" class="shop-level-image">
+           </div>
+           
+           <div class="shop-level-card shop-lv3" data-level="3">
+             <div class="shop-level-info">
+               <div class="shop-level-progress">
+                 <div class="shop-level-percent">0% прокачено</div>
+                 <div class="shop-progress-bar">
+                   <div class="shop-progress-fill" id="shopProgress3"></div>
+                 </div>
+               </div>
+             </div>
+             <img src="card-level3block-1vers.png" alt="Уровень 3" class="shop-level-image">
+           </div>
+           
+           <div class="shop-level-card shop-lv4" data-level="4">
+             <div class="shop-level-info">
+               <div class="shop-level-progress">
+                 <div class="shop-level-percent">0% прокачено</div>
+                 <div class="shop-progress-bar">
+                   <div class="shop-progress-fill" id="shopProgress4"></div>
+                 </div>
+               </div>
+             </div>
+             <img src="card-level4block-1vers.png" alt="Уровень 4" class="shop-level-image">
+           </div>
+      </div>
     </div>
 
     <!-- Нижнее меню -->
