@@ -192,10 +192,17 @@
     document.querySelectorAll('.tab').forEach(tab => {
       tab.addEventListener('click', () => {
         const t = tab.dataset.tab;
+        const id = getClientId();
         console.log('Clicked tab:', t);
         
-        if (t === 'shop') {
+        if (t === 'casino') {
+          window.location.href = `casino.html?id=${id}`;
+        } else if (t === 'tasks') {
+          window.location.href = `index.html?id=${id}`;
+        } else if (t === 'shop') {
           showScreen('shop');
+        } else if (t === 'friends') {
+          window.open('https://t.me/Gastronomads_bot?start=ref_go', '_blank');
         }
       });
     });
