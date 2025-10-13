@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Gastro Nomads - Магазин Уровень 1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=34" />
+  <style>
+/* Стили для страницы магазина уровня 1 */
+.shop-lvl1-container {
+  padding-top: 80px;
+  padding-bottom: 80px;
+  min-height: 100vh;
+  background: #EDEBDB;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.level-banner {
+  margin: 35px 0 20px 0;
+  max-width: 150px;
+}
+
+.house-image {
+  margin: 20px 0;
+  max-width: 250px;
+}
+
+.shop-items {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin: 20px 0;
+  max-width: 350px;
+  width: 100%;
+}
+
+.shop-item {
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.shop-item:active {
+  transform: scale(0.95);
+}
+
+.shop-item.disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.shop-item-image {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.price-tag {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 30px;
+  width: auto;
+}
+  </style>
+</head>
+<body>
+  <!-- Статус-карта (точно такая же как в index.html) -->
+  <div class="status-card" id="statusBlock">
+    <div class="status-row">
+      <div class="chip gray">Вы</div>
+      <div class="chip pink"><span data-bind="level">1</span> уровень</div>
+      <div class="chip green"><span data-bind="score">0</span> Nom</div>
+    </div>
+    <div class="progress-line">
+      <span class="progress-title">До нового уровня</span>
+      <div class="progress-rail">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Основной контент -->
+  <main class="shop-lvl1-container">
+    <!-- Баннер уровня -->
+    <img src="baner-1lvl.png" alt="1 уровень" class="level-banner">
+    
+    <!-- Изображение дома -->
+    <img src="house1-lvl1.png" alt="Дом" class="house-image" id="houseImage">
+    
+    <!-- Товары магазина -->
+    <div class="shop-items">
+      <!-- Товар 1 (уже куплен) -->
+      <div class="shop-item" data-item="1" data-price="0">
+        <img src="1-shop-lvl1.png" alt="Товар 1" class="shop-item-image">
+        <img src="done.png" alt="Готово" class="price-tag">
+      </div>
+      
+      <!-- Товар 2 -->
+      <div class="shop-item" data-item="2" data-price="50">
+        <img src="2-shop-lvl1.png" alt="Товар 2" class="shop-item-image">
+        <img src="50nom-shop.png" alt="50 Nom" class="price-tag">
+      </div>
+      
+      <!-- Товар 3 -->
+      <div class="shop-item" data-item="3" data-price="100">
+        <img src="3-shop-lvl1.png" alt="Товар 3" class="shop-item-image">
+        <img src="100nom-shop.png" alt="100 Nom" class="price-tag">
+      </div>
+      
+      <!-- Товар 4 -->
+      <div class="shop-item" data-item="4" data-price="100">
+        <img src="4-shop-lvl1.png" alt="Товар 4" class="shop-item-image">
+        <img src="100nom-shop.png" alt="100 Nom" class="price-tag">
+      </div>
+      
+      <!-- Товар 5 -->
+      <div class="shop-item" data-item="5" data-price="150">
+        <img src="5-shop-lvl1.png" alt="Товар 5" class="shop-item-image">
+        <img src="150nom-shop.png" alt="150 Nom" class="price-tag">
+      </div>
+    </div>
+  </main>
+
+  <!-- Нижнее меню (точно такое же как в index.html) -->
+  <nav class="bottom-card" id="bottomNav">
+    <button class="tab" data-tab="casino"><img src="casino.png" alt="" class="icon" /><span>Казино</span></button>
+    <i class="divider"></i>
+    <button class="tab" data-tab="tasks"><img src="tasks.png" alt="" class="icon" /><span>Моё Шато</span></button>
+    <i class="divider"></i>
+    <button class="tab active" data-tab="shop"><img src="shop.png" alt="" class="icon" /><span>Магазин</span></button>
+    <i class="divider"></i>
+    <button class="tab" data-tab="friends" onclick="window.open('https://t.me/Gastronomads_bot?start=ref_go', '_blank')"><img src="friends.png" alt="" class="icon" /><span>Друзья</span></button>
+  </nav>
+
+  <script>
+    // ===== ОСНОВНЫЕ ЭЛЕМЕНТЫ =====
+    const API = 'https://script.google.com/macros/s/AKfycbyiOWJigo-eMzypSPrDCHPLMt0MnraQv0jLH5H5xymFNIda56QsKObkXwzqUt9RTSOahA/exec';
+    
+    // Состояние игры
+    const state = {
+      id: new URLSearchParams(window.location.search).get('id') || 'demo',
+      level: 1,
+      score: 0,
+      progress: 0,
+      purchases: 0,
+      level1Purchases: 0,
+      level2Purchases: 0,
+      level3Purchases: 0,
+      level4Purchases: 0,
+      shopItems: [true, false, false, false, false] // Первый товар уже куплен
+    };
+
+    // ===== УТИЛИТЫ =====
+    const lsKey = id => `gn_user_${id}`;
+
+    function getCurrentLevel() {
+      if ((state.level1Purchases || 0) < 5) return 1;
+      if ((state.level2Purchases || 0) < 5) return 2;
+      if ((state.level3Purchases || 0) < 5) return 3;
+      return 4;
+    }
+
+    // ===== ФУНКЦИИ =====
+    function renderStatus() {
+      document.querySelector('[data-bind="level"]').textContent = state.level;
+      document.querySelector('[data-bind="score"]').textContent = state.score;
+      
+      // Рассчитываем прогресс первого уровня на основе купленных товаров
+      const purchasedCount = state.shopItems.filter(Boolean).length;
+      const progressPercent = Math.min(100, purchasedCount * 20);
+      
+      // Обновляем прогресс-бар
+      document.getElementById('progressFill').style.width = progressPercent + '%';
+    }
+
+    function saveLocal() {
+      if (!state.id) return;
+      localStorage.setItem(lsKey(state.id), JSON.stringify({
+        level: state.level,
+        score: state.score,
+        purchases: state.purchases,
+        level1Purchases: state.level1Purchases || 0,
+        level2Purchases: state.level2Purchases || 0,
+        level3Purchases: state.level3Purchases || 0,
+        level4Purchases: state.level4Purchases || 0,
+        shopItems: state.shopItems
+      }));
+    }
+
+    function loadLocal(id) {
+      try {
+        const raw = localStorage.getItem(lsKey(id));
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        state.id = id;
+        state.level = Number(d.level) || 1;
+        state.score = Number(d.score) || 0;
+        state.purchases = Math.max(0, Math.min(5, Number(d.purchases) || 0));
+        state.level1Purchases = Number(d.level1Purchases) || 0;
+        state.level2Purchases = Number(d.level2Purchases) || 0;
+        state.level3Purchases = Number(d.level3Purchases) || 0;
+        state.level4Purchases = Number(d.level4Purchases) || 0;
+        state.shopItems = d.shopItems || [true, false, false, false, false];
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function updateScore(newScore) {
+      const url = `${API}?action=set&id=${encodeURIComponent(state.id)}&score=${newScore}&t=${Date.now()}`;
+      try {
+        await fetch(url, { cache: 'no-store' });
+      } catch (e) {
+        console.error('Ошибка обновления счета:', e);
+      }
+    }
+
+    async function updatePurchasesInGoogleSheet() {
+      if (!state.id) return;
+      
+      // Формируем строку с купленными товарами (например: "1,2,3")
+      const purchasedItems = [];
+      state.shopItems.forEach((isPurchased, index) => {
+        if (isPurchased) {
+          purchasedItems.push(index + 1); // Номер товара (1, 2, 3, 4, 5)
+        }
+      });
+      const buy1Value = purchasedItems.join(',');
+      
+      // Используем action=set для установки значения buy1 и обновления счета
+      const url = `${API}?action=set&id=${encodeURIComponent(state.id)}&buy1=${encodeURIComponent(buy1Value)}&score=${state.score}&t=${Date.now()}`;
+      try {
+        await fetch(url, { cache: 'no-store' });
+        console.log('Покупки и счет обновлены в Google Sheets:', buy1Value, 'Score:', state.score);
+      } catch (e) {
+        console.error('Ошибка обновления покупок:', e);
+      }
+    }
+
+    function renderShopItems() {
+      const items = document.querySelectorAll('.shop-item');
+      const houseImage = document.getElementById('houseImage');
+      
+      console.log('DEBUG: renderShopItems вызвана, state.shopItems =', state.shopItems);
+      
+      items.forEach((item, index) => {
+        const itemNumber = index + 1;
+        const priceTag = item.querySelector('.price-tag');
+        
+        // Проверяем доступность товара
+        const isAvailable = itemNumber === 1 || state.shopItems[index - 1];
+        
+        console.log(`DEBUG: Товар ${itemNumber}, куплен=${state.shopItems[index]}, доступен=${isAvailable}`);
+        
+        if (state.shopItems[index]) {
+          // Товар куплен
+          priceTag.src = 'done.png';
+          item.classList.remove('disabled');
+          console.log(`DEBUG: Товар ${itemNumber} отмечен как купленный`);
+        } else if (isAvailable) {
+          // Товар доступен для покупки
+          item.classList.remove('disabled');
+          // Восстанавливаем оригинальную цену
+          const prices = ['done.png', '50nom-shop.png', '100nom-shop.png', '100nom-shop.png', '150nom-shop.png'];
+          priceTag.src = prices[index];
+          console.log(`DEBUG: Товар ${itemNumber} доступен для покупки`);
+        } else {
+          // Товар заблокирован
+          item.classList.add('disabled');
+          console.log(`DEBUG: Товар ${itemNumber} заблокирован`);
+        }
+      });
+      
+      // Обновляем изображение дома
+      const purchasedCount = state.shopItems.filter(Boolean).length;
+      const houseImages = ['house1-lvl1.png', 'house2-lvl1.png', 'house3-lvl1.png', 'house4-lvl1.png', 'house5-lvl1.png'];
+      houseImage.src = houseImages[Math.min(purchasedCount, 4)];
+    }
+
+    async function purchaseItem(itemNumber) {
+      const prices = [0, 50, 100, 100, 150];
+      const price = prices[itemNumber - 1];
+      
+      if (state.score < price) {
+        alert(`Недостаточно баллов! Нужно: ${price}, есть: ${state.score}`);
+        return;
+      }
+      
+      if (!state.shopItems[itemNumber - 1]) {
+        // Вычитаем баллы
+        state.score -= price;
+        
+        // Отмечаем товар как купленный
+        state.shopItems[itemNumber - 1] = true;
+        
+        // Увеличиваем счетчик покупок для уровня 1 (каждая покупка = 20% прогресса)
+        state.level1Purchases = state.shopItems.filter(Boolean).length;
+        
+        // Обновляем интерфейс
+        renderStatus();
+        renderShopItems();
+        saveLocal();
+        updatePurchasesInGoogleSheet(); // Обновляем покупки и счет в Google Sheets
+        
+        alert(`Товар ${itemNumber} успешно куплен! Потрачено: ${price} баллов`);
+      }
+    }
+
+    // ===== ОБРАБОТЧИКИ СОБЫТИЙ =====
+    document.querySelectorAll('.shop-item').forEach((item, index) => {
+      item.addEventListener('click', () => {
+        const itemNumber = index + 1;
+        const isAvailable = itemNumber === 1 || state.shopItems[index - 1];
+        
+        if (!isAvailable) {
+          alert(`Сначала купите предыдущий товар!`);
+          return;
+        }
+        
+        if (state.shopItems[index]) {
+          alert(`Товар ${itemNumber} уже куплен!`);
+          return;
+        }
+        
+        purchaseItem(itemNumber);
+      });
+    });
+
+    // ===== ИНИЦИАЛИЗАЦИЯ =====
+    document.addEventListener('DOMContentLoaded', () => {
+      // Загружаем данные пользователя
+      if (!loadLocal(state.id)) {
+        // Если данных нет, загружаем с сервера
+        fetch(`${API}?id=${encodeURIComponent(state.id)}&t=${Date.now()}`)
+          .then(r => r.json())
+          .then(j => {
+            if (j && j.ok) {
+              const d = j.data || {};
+              state.score = Number(d.score ?? d.Score) || 0;
+              
+              // Загружаем данные о покупках из столбца Buy-1
+              const buy1Data = d['Buy-1'] || '';
+              console.log('DEBUG: Загружаем buy1Data =', buy1Data);
+              
+              if (buy1Data) {
+                // Парсим покупки из строки (например: "1,2,3" -> [true, true, true, false, false])
+                const purchasedItems = buy1Data.split(',').map(x => x.trim()).filter(x => x);
+                console.log('DEBUG: Парсим purchasedItems =', purchasedItems);
+                
+                state.shopItems = [false, false, false, false, false]; // Начинаем с пустого массива
+                purchasedItems.forEach(itemNum => {
+                  const index = parseInt(itemNum) - 1; // itemNum=1 -> index=0, itemNum=2 -> index=1
+                  console.log(`DEBUG: Обрабатываем товар ${itemNum}, index=${index}`);
+                  if (index >= 0 && index < 5) {
+                    state.shopItems[index] = true;
+                  }
+                });
+                console.log('DEBUG: Итоговый state.shopItems =', state.shopItems);
+              } else {
+                // Если данных нет, первый товар куплен по умолчанию
+                state.shopItems = [true, false, false, false, false];
+                console.log('DEBUG: Нет данных, используем по умолчанию:', state.shopItems);
+              }
+            } else {
+              state.score = 0;
+              state.shopItems = [true, false, false, false, false];
+            }
+            renderStatus();
+            renderShopItems();
+          })
+          .catch(() => {
+            renderStatus();
+            renderShopItems();
+          });
+      } else {
+        renderStatus();
+        renderShopItems();
+      }
+    });
+
+    // ===== ОБРАБОТЧИКИ НИЖНЕГО МЕНЮ =====
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', (e) => {
+        const tabType = tab.dataset.tab;
+        
+        if (tabType === 'casino') {
+          window.location.href = `casino.html?id=${state.id}`;
+        } else if (tabType === 'tasks') {
+          window.location.href = `index.html?id=${state.id}`;
+        } else if (tabType === 'shop') {
+          window.location.href = `index.html?id=${state.id}`;
+        }
+        // 'friends' уже обрабатывается через onclick в HTML
+      });
+    });
+  </script>
+</body>
+</html>
