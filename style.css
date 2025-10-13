@@ -120,16 +120,80 @@ html,body{width:100%;height:100%;font-family:Inter,system-ui,-apple-system,"Sego
 #shopScreen{padding-top:120px;padding-bottom:120px}
 
 /* ========== SHOP ========== */
-#shopScreen{position:relative;padding:260px 0 120px}
-.shop-title{position:relative;display:block;margin:20px auto 30px;width:114px;height:69px;object-fit:contain}
-.shop-grid{width:240px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.shop-card{width:110px;height:96px;background:#fff;border-radius:12px;box-shadow:0 2px 14px rgba(72,79,76,.20);padding:8px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;position:relative;}
-.shop-card.locked{filter:grayscale(1) contrast(.9);opacity:.65;pointer-events:none}
-.shop-meta{display:flex;flex-direction:column;align-items:center;margin-bottom:6px}
-.shop-percent{font-weight:700;font-size:12px;color:#484F4C}
-.shop-label{font-size:12px;color:#484F4C}
-.shop-progress{width:100%;height:8px;background:#E7EFE7;border-radius:999px;overflow:hidden;border:1px solid rgba(121,165,123,.35)}
-.shop-fill{width:0%;height:100%;background:#79A57B;transition:width .45s ease}
+#shopScreen{position:relative;padding:120px 0 120px;background:#EDEBDB;min-height:100vh}
+
+/* Заголовок магазина */
+.shop-title-container{display:flex;justify-content:center;align-items:center;padding:20px 0;position:relative}
+.shop-title-img{width:114px;height:69px;object-fit:contain}
+
+/* === НАСТРОЙКИ ПОЗИЦИОНИРОВАНИЯ ЗАГОЛОВКА МАГАЗИНА === */
+/* Раскомментируйте нужные строки для настройки */
+
+/* Сдвиг влево/вправо */
+.shop-title-container{margin-left:0px;} 
+
+/* Поднятие/опускание */
+ .shop-title-container{margin-top:-150px;} 
+
+/* Изменение размера заголовка */
+ .shop-title-img{width:140px;height:85px;} 
+
+/* Контейнер карточек магазина */
+.shop-cards-container{display:grid;grid-template-columns:repeat(2,1fr);justify-content:center;align-items:center;gap:20px;padding:20px;max-width:400px;margin:0 auto;pointer-events:auto}
+
+/* Карточки уровней в магазине */
+.shop-level-card{position:relative;cursor:pointer;transition:all 0.3s ease;z-index:10;width:140px;height:120px;pointer-events:auto}
+.shop-level-card:active{transform:scale(0.95)}
+.shop-level-card.locked{filter:grayscale(1) contrast(0.5);opacity:0.4;cursor:not-allowed}
+
+.shop-level-image{width:100%;height:100%;object-fit:cover;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,0.2)}
+
+/* Информация об уровне в карточке (для всех карточек) */
+.shop-level-info{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:12px;background:transparent;border-radius:16px;z-index:5}
+
+.shop-level-number{font-size:14px;font-weight:700;color:#ffffff;text-align:left;text-shadow:0 1px 3px rgba(0,0,0,0.8)}
+
+.shop-level-progress{display:flex;flex-direction:column;gap:6px;align-items:center}
+
+.shop-level-percent{font-size:16px;font-weight:400;color:#484F4C;text-align:center;font-family:'Manrope',sans-serif}
+
+.shop-progress-bar{width:100%;height:8px;background:#E8F5E8;border-radius:4px;overflow:hidden;border:1px solid #4CAF50}
+
+.shop-progress-fill{width:0%;height:100%;background:#4CAF50;transition:width 0.3s ease}
+
+/* === НАСТРОЙКИ ПОЗИЦИОНИРОВАНИЯ КАРТОЧЕК МАГАЗИНА === */
+/* Раскомментируйте нужные строки для настройки */
+
+/* Сдвиг всех карточек влево/вправо (рекомендуется) */
+/* .shop-cards-container{margin-left:-10px;} */ /* сдвинуть все карточки влево */
+/* .shop-cards-container{margin-left:10px;} */  /* сдвинуть все карточки вправо */
+
+/* Поднятие/опускание всех карточек (рекомендуется) */
+/* .shop-cards-container{margin-top:-10px;} */ /* поднять все карточки */
+/* .shop-cards-container{margin-top:10px;} */  /* опустить все карточки */
+
+/* Сдвиг через transform (более надежно для grid) */
+/* .shop-cards-container{transform:translateX(-10px);} */ /* сдвинуть влево */
+/* .shop-cards-container{transform:translateX(10px);} */  /* сдвинуть вправо */
+ .shop-cards-container{transform:translateY(-20px);}  /* поднять */
+/* .shop-cards-container{transform:translateY(10px);} */  /* опустить */
+
+/* Индивидуальное позиционирование карточек (может нарушить выравнивание) */
+/* .shop-lv1{margin-left:-20px;} */ 
+/* .shop-lv2{margin-left:20px;} */ 
+/* .shop-lv3{margin-left:-20px;} */ 
+/* .shop-lv4{margin-left:20px;} */ 
+
+/* .shop-lv1{margin-top:-10px;} */ 
+/* .shop-lv2{margin-top:-10px;} */ 
+/* .shop-lv3{margin-top:10px;} */ 
+/* .shop-lv4{margin-top:10px;} */ 
+
+/* Изменение размера отдельных карточек магазина */
+ .shop-lv1{width:165px;height:145px;} 
+ .shop-lv2{width:165px;height:145px;} 
+ .shop-lv3{width:165px;height:145px;} 
+ .shop-lv4{width:165px;height:145px;} 
 
 /* === FINAL OVERRIDES === */
 .status-card{ position:fixed !important; top:calc(env(safe-area-inset-top) + 12px) !important; left:50% !important; transform:translateX(-50%) !important; width:342px !important; z-index:80 !important; }
