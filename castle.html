@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>Моё Шато — Gastro Nomads</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20" />
 
   <style>
   /* ---------- CASTLE PAGE ---------- */
@@ -19,7 +19,7 @@
     flex-direction:column;
     align-items:center;
     gap:16px;
-    margin-top:32px;
+    margin-top:120px;
     padding-bottom:140px;
   }
   .castle-b1{ width:325px; height:auto; max-width:90%; }
@@ -50,12 +50,54 @@
 
 <body>
 
+  <!-- Статус карта -->
+  <header class="status-card">
+    <div class="status-row">
+      <div class="chip gray">Вы</div>
+      <div class="chip pink"><span data-bind="level">1</span> уровень</div>
+      <div class="chip green"><span data-bind="score">0</span> Nom</div>
+    </div>
+    <div class="progress-line">
+      <span class="progress-title">До нового уровня</span>
+      <div class="progress-rail">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </header>
+
   <!-- Контент страницы -->
   <main class="castle-wrap">
     <img src="banner-level-1.png"  alt="Вы на 1 уровне" class="castle-b1">
     <img src="banner-title-1.png"  alt="Заброшенное Шато" class="castle-b2">
     <img src="banner-panel-1.png"  alt="Описание уровня"  class="castle-b3">
   </main>
+
+  <!-- Магазин (скрыт по умолчанию) -->
+  <div id="shopScreen" class="hidden">
+    <!-- Заголовок магазина -->
+    <div class="shop-title-container">
+      <img src="shop-title.png" alt="Магазин" class="shop-title-img">
+    </div>
+
+    <!-- Карточки магазина -->
+    <div class="shop-cards-container">
+      <div class="shop-level-card shop-lv1" data-level="1">
+        <img src="card-lv1.png" alt="Уровень 1" class="shop-level-image">
+      </div>
+      
+      <div class="shop-level-card shop-lv2" data-level="2">
+        <img src="card-lvl2-blocked.png" alt="Уровень 2" class="shop-level-image">
+      </div>
+      
+      <div class="shop-level-card shop-lv3" data-level="3">
+        <img src="card-lvl3-blocked.png" alt="Уровень 3" class="shop-level-image">
+      </div>
+      
+      <div class="shop-level-card shop-lv4" data-level="4">
+        <img src="card-lvl4-blocked.png" alt="Уровень 4" class="shop-level-image">
+      </div>
+    </div>
+  </div>
 
   <!-- Нижнее меню -->
   <nav class="bottom-card">
@@ -69,7 +111,7 @@
       <span>Главная</span>
     </button>
     <i class="divider"></i>
-    <button class="tab" onclick="location.href='shop.html'">
+    <button class="tab" data-tab="shop">
       <img src="shop.png" alt="" class="icon">
       <span>Магазин</span>
     </button>
@@ -79,6 +121,90 @@
       <span>Друзья</span>
     </button>
   </nav>
+
+  <script>
+    // ===== ОСНОВНЫЕ ЭЛЕМЕНТЫ =====
+    const shopScreen = document.getElementById('shopScreen');
+    const castleWrap = document.querySelector('.castle-wrap');
+    
+    // Состояние игры
+    const state = {
+      id: new URLSearchParams(window.location.search).get('id') || 'demo',
+      level: 1,
+      score: 0,
+      progress: 0,
+      purchases: 0
+    };
+
+    // ===== ФУНКЦИИ =====
+    function renderStatus() {
+      document.querySelector('[data-bind="level"]').textContent = state.level;
+      document.querySelector('[data-bind="score"]').textContent = state.score;
+      
+      const progressFill = document.getElementById('progressFill');
+      const progressPercent = Math.min((state.progress / 5) * 100, 100);
+      progressFill.style.width = progressPercent + '%';
+    }
+
+    function showScreen(which) {
+      if (which === 'shop') {
+        castleWrap.classList.add('hidden');
+        shopScreen.classList.remove('hidden');
+        renderShop();
+      } else {
+        shopScreen.classList.add('hidden');
+        castleWrap.classList.remove('hidden');
+      }
+    }
+
+    function renderShop() {
+      if (!shopScreen) return;
+      console.log('renderShop вызвана на castle.html');
+      
+      const cards = shopScreen.querySelectorAll('.shop-level-card');
+      console.log('Найдено карточек:', cards.length);
+      
+      cards.forEach(card => {
+        const lvl = Number(card.dataset.level);
+        console.log('Настройка карточки уровня:', lvl);
+        
+        card.classList.remove('locked');
+        
+        card.onclick = null;
+        
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          console.log('Клик по карточке магазина уровня:', lvl);
+          alert(`Открыта карточка магазина уровня ${lvl} (страница будет добавлена позже)`);
+        });
+        
+        card.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          console.log('onclick карточки магазина уровня:', lvl);
+          alert(`Открыта карточка магазина уровня ${lvl} (страница будет добавлена позже)`);
+        };
+      });
+    }
+
+    // ===== ОБРАБОТЧИКИ СОБЫТИЙ =====
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const t = tab.dataset.tab;
+        console.log('Clicked tab:', t);
+        
+        if (t === 'shop') {
+          showScreen('shop');
+        }
+      });
+    });
+
+    // ===== ИНИЦИАЛИЗАЦИЯ =====
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStatus();
+    });
+  </script>
 
 </body>
 </html>
